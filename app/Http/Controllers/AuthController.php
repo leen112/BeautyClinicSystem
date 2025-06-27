@@ -99,7 +99,7 @@ class AuthController extends Controller
             return response()->json(['message' => 'User not found.'], 404);
         }
 
-        // التحقق من كلمة السر لجميع الأدوار
+        // التحقق من كلمة السر لكل الأدوار
         if (!Hash::check($data['password'], $user->password)) {
             return response()->json(['message' => 'Incorrect password.'], 403);
         }

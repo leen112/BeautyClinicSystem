@@ -25,6 +25,9 @@ class CreateUsersTable extends Migration
             $table->string('specialist_code')->nullable();
             $table->text('bio')->nullable();
             $table->string('image')->nullable();
+            $table->decimal('wallet')->default(0);
+            $table->integer('points')->default(0);
+
         });
     }
 

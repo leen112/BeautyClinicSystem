@@ -3,13 +3,11 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
+use App\Models\{Reservation, WorkTime, Service};
 
 class SpecialistController extends Controller
 {
-
     public function completeProfile(Request $request)
     {
         $user = $request->user();
@@ -28,12 +26,10 @@ class SpecialistController extends Controller
 
         $data = $request->validate($rules);
 
-
         if (isset($data['password']) && !is_null($data['password'])) {
             if (!Hash::check($data['current_password'], $user->password)) {
                 return response()->json(['message' => 'Current password is incorrect.'], 403);
             }
-
             $data['password'] = bcrypt($data['password']);
         } else {
             unset($data['password']);
@@ -45,10 +41,7 @@ class SpecialistController extends Controller
 
         $user->update($data);
 
-        return response()->json([
-            'message' => 'Profile updated successfully.',
-            'user' => $user->fresh()  
-        ]);
+        return response()->json(['message' => 'Profile updated successfully.', 'user' => $user->fresh()]);
     }
 
     public function getSpecialistProfile(Request $request)
@@ -59,8 +52,178 @@ class SpecialistController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
-        return response()->json([
-            'specialist' => $specialist,
+        $specialist->load('services');
+
+        return response()->json(['specialist' => $specialist]);
+    }
+
+    public function updateServices(Request $request)
+    {
+        $user = $request->user();
+        $data = $request->validate([
+            'services' => 'required|array',
+            'services.*' => 'exists:services,id',
         ]);
+        $user->services()->sync($data['services']);
+        return response()->json(['message' => 'Services updated successfully.']);
+    }
+
+    public function getMyReservations(Request $request)
+    {
+        $specialist = $request->user();
+        if ($specialist->role !== 'specialist') {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+        $reservations = Reservation::where('specialist_id', $specialist->id)
+            ->with(['user:id,name,image', 'service:id,name,duration'])
+            ->orderBy('date')
+            ->orderBy('time')
+            ->get();
+        return response()->json($reservations);
+    }
+
+    public function getArchivedReservations(Request $request)
+    {
+        $specialist = $request->user();
+        if ($specialist->role !== 'specialist') {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+        $reservations = Reservation::where('specialist_id', $specialist->id)
+            ->where('status', 'archived')
+            ->with(['user:id,name,image', 'service:id,name,duration'])
+            ->orderByDesc('date')
+            ->get();
+        return response()->json($reservations);
+    }
+
+    public function markReservationAsCompleted(Request $request, $id)
+    {
+        $specialist = $request->user();
+        $reservation = Reservation::where('id', $id)
+            ->where('specialist_id', $specialist->id)
+            ->where('status', 'current')
+            ->first();
+
+        if (!$reservation) {
+            return response()->json(['message' => 'Reservation not found or already completed.'], 404);
+        }
+
+        $reservation->status = 'archived';
+        $reservation->save();
+
+        return response()->json(['message' => 'Reservation marked as completed.']);
+    }
+
+    public function setWorkDays(Request $request)
+    {
+        $user = $request->user();
+
+        $data = $request->validate([
+            'days' => 'required|array',
+            'days.*.day_of_week' => 'required|string|in:Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday',
+            'days.*.from_time' => 'required|string',
+            'days.*.from_period' => 'required|in:AM,PM',
+            'days.*.to_time' => 'required|string',
+            'days.*.to_period' => 'required|in:AM,PM',
+        ]);
+
+        $convertTo24Hour = function ($time, $period) {
+            $time24 = \DateTime::createFromFormat('h:i A', $time . ' ' . $period);
+            return $time24 ? $time24->format('H:i') : null;
+        };
+
+        // عشان تضارب الاوقات
+        for ($i = 0; $i < count($data['days']); $i++) {
+            $from_i = $convertTo24Hour($data['days'][$i]['from_time'], $data['days'][$i]['from_period']);
+            $to_i = $convertTo24Hour($data['days'][$i]['to_time'], $data['days'][$i]['to_period']);
+            $day_i = $data['days'][$i]['day_of_week'];
+
+            for ($j = $i + 1; $j < count($data['days']); $j++) {
+                $from_j = $convertTo24Hour($data['days'][$j]['from_time'], $data['days'][$j]['from_period']);
+                $to_j = $convertTo24Hour($data['days'][$j]['to_time'], $data['days'][$j]['to_period']);
+                $day_j = $data['days'][$j]['day_of_week'];
+
+                if ($day_i === $day_j) {
+                    if (!(($to_i <= $from_j) || ($from_i >= $to_j))) {
+                        return response()->json(['message' => "Time conflict between intervals on {$day_i}"], 422);
+                    }
+                }
+            }
+        }
+
+        // حذف الأوقات القديمة
+        $user->workTimes()->delete();
+
+        foreach ($data['days'] as $day) {
+            $from = $convertTo24Hour($day['from_time'], $day['from_period']);
+            $to = $convertTo24Hour($day['to_time'], $day['to_period']);
+
+            if (!$from || !$to) {
+                return response()->json(['message' => 'Invalid time format'], 422);
+            }
+
+            if ($to <= $from) {
+                return response()->json(['message' => "End time must be after start time for {$day['day_of_week']}"], 422);
+            }
+
+            $user->workTimes()->create([
+                'day_of_week' => $day['day_of_week'],
+                'from_time' => $from,
+                'to_time' => $to,
+            ]);
+        }
+
+        return response()->json(['message' => 'Work schedule saved successfully.']);
+    }
+
+
+
+    public function getWorkDays(Request $request)
+    {
+        $user = $request->user();
+        $days = $user->workTimes()->orderBy('day_of_week')->get();
+        return response()->json($days);
+    }
+
+    public function rejectReservation(Request $request, $id)
+    {
+        $specialist = $request->user();
+
+        $reservation = Reservation::where('id', $id)
+            ->where('specialist_id', $specialist->id)
+            ->where('status', 'current')
+            ->first();
+
+        if (!$reservation) {
+            return response()->json(['message' => 'Reservation not found or not available.'], 404);
+        }
+
+        $reservation->status = 'rejected';
+        $reservation->save();
+
+        return response()->json(['message' => 'Reservation rejected successfully.']);
+    }
+
+
+    public function addMyService(Request $request, $serviceId)
+    {
+        $specialist = $request->user();
+
+        if ($specialist->role !== 'specialist') {
+            return response()->json(['message' => 'Unauthorized.'], 403);
+        }
+
+        $service = Service::findOrFail($serviceId);
+
+        if ($specialist->services()->where('service_id', $serviceId)->exists()) {
+            $specialist->services()->detach($serviceId);
+            $message = 'Service removed successfully.';
+        } else {
+
+            $specialist->services()->attach($serviceId);
+            $message = 'Service added successfully.';
+        }
+
+        return response()->json(['message' => $message]);
     }
 }

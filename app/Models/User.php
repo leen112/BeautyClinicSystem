@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class User extends Authenticatable
 {
-    use HasFactory ,HasApiTokens, Notifiable;
+    use HasFactory, HasApiTokens, Notifiable;
 
     protected $fillable = [
         'name',
@@ -24,6 +24,8 @@ class User extends Authenticatable
         'specialist_code',
         'bio',
         'image',
+        'wallet',
+        'points'
     ];
 
     protected $hidden = [
@@ -34,4 +36,21 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Disease::class);
     }
+    public function services()
+    {
+        return $this->belongsToMany(Service::class);
+    }
+    public function reservations()
+    {
+        return $this->hasMany(Reservation::class);
+    }
+    public function workTimes()
+    {
+        return $this->hasMany(WorkTime::class, 'specialist_id');
+    }
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
+
 }

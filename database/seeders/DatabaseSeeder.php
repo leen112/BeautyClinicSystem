@@ -19,13 +19,15 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
-            $this->call([
-        DiseaseSeeder::class,
+        $this->call([
+            DiseaseSeeder::class,
         ]);
 
         $this->call([
-        AdminSeeder::class,
+            AdminSeeder::class,
         ]);
-
+        $this->call([
+            SpecialistAndServiceSeeder::class,
+        ]);
     }
 }

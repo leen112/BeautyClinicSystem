@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\User;
+use App\Models\Service;
+use App\Models\Reservation;
+use App\Models\WorkTime;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
+
+class UserController extends Controller
+{
+    public function getAllSpecialists()
+    {
+        return response()->json(
+            User::where('role', 'specialist')->with('services')->get()
+        );
+    }
+
+    public function getAllServices()
+    {
+        return response()->json(Service::with('specialists')->get());
+    }
+
+    public function getSpecialOffers()
+    {
+        return response()->json(Service::where('is_offer', true)->get());
+    }
+
+    public function profile(Request $request)
+    {
+        $user = $request->user()->load('diseases');
+
+        return response()->json([
+            'user' => $user,
+        ]);
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $user = $request->user();
+
+        $data = $request->validate([
+            'name' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:20',
+            'image' => 'nullable|image',
+            'diseases' => 'nullable|array',
+            'diseases.*' => 'exists:diseases,id',
+        ]);
+
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('users', 'public');
+        }
+
+        $user->update($data);
+
+        if (!empty($data['diseases'])) {
+            $user->diseases()->sync($data['diseases']);
+        }
+
+        return response()->json(['message' => 'Profile updated.']);
+    }
+
+    public function getServiceDetails($id)
+    {
+        $service = Service::with('reviews.user')->findOrFail($id);
+
+        $averageRating = $service->reviews->avg('rating');
+
+        return response()->json([
+            'id' => $service->id,
+            'name' => $service->name,
+            'image' => $service->image,
+            'description' => $service->description,
+            'duration' => $service->duration_minutes,
+            'price_wallet' => $service->price,
+            'price_points' => $service->points_price,
+            'average_rating' => round($averageRating, 1),
+        ]);
+    }
+
+    public function getAvailableTimes(Request $request)
+    {
+        $data = $request->validate([
+            'specialist_id' => 'required|exists:users,id',
+            'date' => 'required|date',
+            'service_id' => 'required|exists:services,id'
+        ]);
+
+        $serviceDuration = Service::findOrFail($data['service_id'])->duration_minutes;
+
+        if (!is_numeric($serviceDuration)) {
+            return response()->json(['message' => 'Invalid service duration'], 422);
+        }
+
+        $serviceDuration = (int) $serviceDuration;
+
+        $date = Carbon::parse($data['date']);
+        $dayName = $date->format('l');
+
+        $workTime = WorkTime::where('specialist_id', $data['specialist_id'])
+            ->where('day_of_week', $dayName)
+            ->first();
+
+        if (!$workTime) {
+            return response()->json([]);
+        }
+
+        $start = Carbon::parse($workTime->from_time);
+        $end = Carbon::parse($workTime->to_time);
+
+        $allSlots = collect();
+
+        while ($start->lt($end)) {
+            $slotStart = $start->format('H:i');
+            $slotEnd = $start->copy()->addMinutes($serviceDuration);
+
+            if ($slotEnd->gt($end)) {
+                break;
+            }
+
+            $allSlots->push($slotStart);
+            $start = $slotEnd;
+        }
+
+        $reserved = Reservation::where('specialist_id', $data['specialist_id'])
+            ->where('date', $data['date'])
+            ->pluck('time');
+
+        $freeSlots = $allSlots->diff($reserved)->values();
+
+        return response()->json($freeSlots);
+    }
+}
