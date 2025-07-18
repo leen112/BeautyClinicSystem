@@ -102,7 +102,7 @@ class AdminController extends Controller
 
     public function toggleOffer($id)
     {
-        $service = Service::findOrFail($id);
+        $service = Service::with('specialists')->findOrFail($id);
         $service->is_offer = !$service->is_offer;
         $service->save();
 

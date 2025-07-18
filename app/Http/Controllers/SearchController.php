@@ -18,9 +18,14 @@ class SearchController extends Controller
 
         $specialists = User::where('role', 'specialist')
             ->where('name', 'like', '%' . $keyword . '%')
+            ->with('services')
             ->get();
 
-        $services = Service::where('name', 'like', '%' . $keyword . '%')->get();
+        $services = Service::where('name', 'like', '%' . $keyword . '%')
+            ->with(['specialists' => function ($query) {
+                $query->where('role', 'specialist');
+            }])
+            ->get();
 
         return response()->json([
             'specialists' => $specialists,

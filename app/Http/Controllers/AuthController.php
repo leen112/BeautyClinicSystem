@@ -20,7 +20,7 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'nullable|email|unique:users',
             'password' => 'required|confirmed|min:6',
-            'age' => 'required|integer',
+            'age' => 'required|integer|min:12',//معدلة تذكري خبريهن
             'gender' => 'required|in:male,female',
             'phone' => 'required|string',
             'has_disease' => 'required|boolean',

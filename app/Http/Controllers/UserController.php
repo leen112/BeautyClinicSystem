@@ -26,7 +26,13 @@ class UserController extends Controller
 
     public function getSpecialOffers()
     {
-        return response()->json(Service::where('is_offer', true)->get());
+        $services = Service::where('is_offer', true)
+            ->with(['specialists' => function ($query) {
+                $query->where('role', 'specialist');
+            }])
+            ->get();
+
+        return response()->json($services);
     }
 
     public function profile(Request $request)
