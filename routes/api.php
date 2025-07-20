@@ -64,6 +64,8 @@ Route::middleware(['auth:sanctum', 'role:specialist'])->prefix('specialist')->gr
     Route::get('/getWorkDays', [SpecialistController::class, 'getWorkDays']);
     Route::post('/reservations/{id}/reject', [SpecialistController::class, 'rejectReservation']);
     Route::post('/addMyService/{id}', [SpecialistController::class, 'addMyService']);
+    Route::get('/getAllServices', [SpecialistController::class, 'getAllServices']);
+    Route::get('/getMyServices', [SpecialistController::class, 'getMyServices']);
 });
 
 

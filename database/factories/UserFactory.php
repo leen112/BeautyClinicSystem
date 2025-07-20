@@ -27,7 +27,7 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'password' => Hash::make('password'), // كلمة سر افتراضية
             'role' => 'user',
-            'age' => fake()->numberBetween(18, 60),
+            'age' => fake()->dateTimeBetween('-60 years', '-18 years')->format('Y-m-d'),
             'gender' => fake()->randomElement(['male', 'female']),
             'phone' => fake()->phoneNumber(),
             'has_disease' => fake()->boolean(),

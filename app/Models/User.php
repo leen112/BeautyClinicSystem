@@ -6,6 +6,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Carbon\Carbon;
 
 class User extends Authenticatable
 {
@@ -27,6 +28,12 @@ class User extends Authenticatable
         'wallet',
         'points'
     ];
+
+    public function getAgeAttribute($value)
+    {
+        if (!$value) return null;
+        return Carbon::parse($value)->age;
+    }
 
     protected $hidden = [
         'password',

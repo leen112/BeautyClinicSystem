@@ -47,7 +47,7 @@ class SpecialistAndServiceSeeder extends Seeder
             'role' => 'specialist',
             'specialist_code' => 'MAYA123',
             'bio' => 'Expert in facial treatments.',
-            'age' => 30,
+            'age' => '1999-05-19',
             'gender' => 'female',
             'phone' => '0988123456',
         ]);
@@ -58,7 +58,7 @@ class SpecialistAndServiceSeeder extends Seeder
             'role' => 'specialist',
             'specialist_code' => 'SAM456',
             'bio' => 'Massage therapist with 5 years experience.',
-            'age' => 35,
+            'age' => '1999-05-19',
             'gender' => 'male',
             'phone' => '0999988776',
         ]);
@@ -69,7 +69,7 @@ class SpecialistAndServiceSeeder extends Seeder
             'role' => 'specialist',
             'specialist_code' => 'LINA789',
             'bio' => 'Hair stylist and colorist.',
-            'age' => 28,
+            'age' => '1999-05-19',
             'gender' => 'female',
             'phone' => '0933344556',
         ]);

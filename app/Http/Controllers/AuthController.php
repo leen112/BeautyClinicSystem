@@ -20,7 +20,7 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'nullable|email|unique:users',
             'password' => 'required|confirmed|min:6',
-            'age' => 'required|integer|min:12',//معدلة تذكري خبريهن
+            'age' => 'required|date|before:-12 years',
             'gender' => 'required|in:male,female',
             'phone' => 'required|string',
             'has_disease' => 'required|boolean',
@@ -114,7 +114,6 @@ class AuthController extends Controller
             'user' => $user,
             'role' => $user->role
         ]);
-
     }
 
 

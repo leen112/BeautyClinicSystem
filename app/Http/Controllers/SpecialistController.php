@@ -18,7 +18,7 @@ class SpecialistController extends Controller
             'current_password' => 'required_with:password|string',
             'bio' => 'nullable|string',
             'gender' => 'nullable|in:male,female',
-            'age' => 'nullable|integer',
+            'age' => 'nullable|date',
             'phone' => 'nullable|string',
             'image' => 'nullable|image',
             'email' => 'nullable|email|unique:users,email,' . $user->id,
@@ -225,5 +225,23 @@ class SpecialistController extends Controller
         }
 
         return response()->json(['message' => $message]);
+    }
+
+    public function getAllServices()
+    {
+        return response()->json(Service::all());
+    }
+
+    public function getMyServices(Request $request)
+    {
+        $specialist = $request->user();
+
+        if ($specialist->role !== 'specialist') {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $services = $specialist->services()->get();
+
+        return response()->json(['services' => $services]);
     }
 }

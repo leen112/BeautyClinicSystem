@@ -18,7 +18,7 @@ class CreateUsersTable extends Migration
             $table->timestamps();
 
             $table->string('role')->default('user'); // user, specialist, admin
-            $table->integer('age')->nullable();
+            $table->date('age')->nullable();
             $table->string('gender')->nullable();
             $table->string('phone')->nullable();
             $table->boolean('has_disease')->default(false);

@@ -39,8 +39,11 @@ class UserController extends Controller
     {
         $user = $request->user()->load('diseases');
 
+        $age = $user->age ? Carbon::parse($user->age)->age : null;
+
         return response()->json([
             'user' => $user,
+            'calculated_age' => $age,
         ]);
     }
 
@@ -54,6 +57,8 @@ class UserController extends Controller
             'image' => 'nullable|image',
             'diseases' => 'nullable|array',
             'diseases.*' => 'exists:diseases,id',
+            'bio' => 'nullable|string',
+            'age' => 'nullable|date|before:today',
         ]);
 
         if ($request->hasFile('image')) {
