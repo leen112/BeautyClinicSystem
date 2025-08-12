@@ -11,9 +11,18 @@ class Reservation extends Model
     protected $fillable = [
         'user_id',
         'service_id',
+        'specialist_id',
         'date',
         'time',
         'status',
+        'cancellation_status',  // new line added (lanaZ)
+        'payment_method',
+        'total_price',
+    ];
+
+    // lanaZ
+        protected $casts = [
+        'date' => 'date',
     ];
 
     public function service()
@@ -29,5 +38,11 @@ class Reservation extends Model
     public function review()
     {
         return $this->hasOne(Review::class);
+    }
+
+    // lanaZ
+    public function specialist()
+    {
+        return $this->belongsTo(User::class, 'specialist_id');
     }
 }

@@ -19,6 +19,9 @@ return new class extends Migration
             $table->date('date');
             $table->time('time');
             $table->enum('status', ['current', 'archived'])->default('current');
+
+            $table->string('cancellation_status')->nullable(); // new line added (lanaZ)
+
             $table->enum('payment_method', ['wallet', 'points'])->nullable();
             $table->decimal('total_price')->nullable();
             $table->timestamps();
@@ -28,6 +31,7 @@ return new class extends Migration
     /**
      * Reverse the migrations.
      */
+    
     public function down(): void
     {
         Schema::dropIfExists('reservations');

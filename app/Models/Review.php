@@ -12,6 +12,7 @@ class Review extends Model
     protected $fillable = [
         'user_id',
         'service_id',
+        'reservation_id', // new line added (lanaZ)
         'rating',
         'comment',
     ];

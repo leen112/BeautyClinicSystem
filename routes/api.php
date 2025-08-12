@@ -8,6 +8,8 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\NotificationController;
 
 
 
@@ -40,7 +42,13 @@ Route::middleware(['auth:sanctum', 'role:user'])->prefix('user')->group(function
     Route::delete('/reservations/{id}/cancel', [ReservationController::class, 'cancel']);
     Route::post('/review', [ReviewController::class, 'store']);
     Route::get('/serviceReview/{service_id}', [ReviewController::class, 'getServiceReviews']);
+
+    // LanaZ
+    Route::post('/wallet/deposit', [App\Http\Controllers\PaymentController::class, 'depositToWallet']);
 });
+
+// lanaZ ( public route for Stripe)
+Route::get('/wallet/deposit/success', [App\Http\Controllers\PaymentController::class, 'handleDepositSuccess'])->name('wallet.deposit.success');
 
 
 /*
@@ -66,6 +74,11 @@ Route::middleware(['auth:sanctum', 'role:specialist'])->prefix('specialist')->gr
     Route::post('/addMyService/{id}', [SpecialistController::class, 'addMyService']);
     Route::get('/getAllServices', [SpecialistController::class, 'getAllServices']);
     Route::get('/getMyServices', [SpecialistController::class, 'getMyServices']);
+
+    // lanaZ
+    Route::post('/reservations/{id}/request-cancellation', [SpecialistController::class, 'requestCancellation']);
+
+
 });
 
 
@@ -85,7 +98,18 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::delete('/deleteSpecialist/{id}', [AdminController::class, 'deleteSpecialist']);
     Route::get('/getAllSpecialists', [AdminController::class, 'getAllSpecialists']);
     Route::patch('/services/{id}/toggle-offer', [AdminController::class, 'toggleOffer']);
-
-
     Route::get('/logout', [AuthController::class, 'logout']);
+
+
+    // lanaZ
+    Route::post('/reservations/{id}/approve-cancellation', [AdminController::class, 'approveCancellation']);
+    Route::post('/reservations/{id}/reject-cancellation', [AdminController::class, 'rejectCancellation']);
+    Route::post('/settings/points', [AdminController::class, 'updatePointSettings']);
+    // Route::get('/reports/reservations/export', [AdminController::class, 'exportReservations']);
+
 });
+
+
+Route::middleware('auth:sanctum')->post('/payment/checkout', [PaymentController::class, 'createCheckoutSession']);
+Route::post('/fcm-token', [UserController::class, 'updateFcmToken'])->middleware('auth:sanctum');
+Route::post('/send-test-notification/{userId}', [NotificationController::class, 'sendTestNotification']);

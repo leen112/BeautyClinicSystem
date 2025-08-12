@@ -8,6 +8,9 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+Route::get('/home', function () { return 'Payment successful!'; })->name('home');
+Route::get('/success', function () { return 'Payment successful!'; })->name('success');
+Route::get('/cancel', function () { return 'Payment canceled.'; })->name('cancel');
 
 // Route::get('/test-duration', function () {
 //     $service = Service::find(1);

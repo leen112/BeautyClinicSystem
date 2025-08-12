@@ -5,6 +5,14 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\{Reservation, WorkTime, Service};
+use App\Models\User;
+
+
+use Illuminate\Support\Facades\Log;
+use Kreait\Firebase\Messaging\CloudMessage;
+use Kreait\Firebase\Contract\Messaging;
+use Kreait\Firebase\Messaging\Notification;
+
 
 class SpecialistController extends Controller
 {
@@ -96,22 +104,43 @@ class SpecialistController extends Controller
         return response()->json($reservations);
     }
 
-    public function markReservationAsCompleted(Request $request, $id)
+    public function markReservationAsCompleted(Request $request, $id, Messaging $messaging)
     {
+        $data = $request->validate([
+            'instructions' => 'nullable|string', // Instructions are optional
+        ]);
+    
         $specialist = $request->user();
         $reservation = Reservation::where('id', $id)
             ->where('specialist_id', $specialist->id)
-            ->where('status', 'current')
-            ->first();
-
-        if (!$reservation) {
-            return response()->json(['message' => 'Reservation not found or already completed.'], 404);
+            ->firstOrFail();
+    
+        $reservation->update([
+            'status' => 'archived',
+            'recommendations' => $data['instructions'] ?? null // Save the instructions
+        ]);
+    
+        // - Notification Code 
+        $customer = User::find($reservation->user_id);
+        if ($customer && $customer->fcm_token) {
+            $notification = Notification::create(
+                'Session Complete!',
+                'Your specialist has added instructions for your completed ' . $reservation->service->name . ' session.'
+            );
+    
+            $message = CloudMessage::withTarget('token', $customer->fcm_token)
+                ->withNotification($notification)
+                ->withData(['instructions' => $data['instructions'] ?? '']); // Send instructions in the data payload
+    
+            try {
+                $messaging->send($message);
+                Log::info('Post-session instruction notification sent to user ID: ' . $customer->id);
+            } catch (\Exception $e) {
+                Log::error('Failed to send instruction notification to user ID ' . $customer->id . ': ' . $e->getMessage());
+            }
         }
-
-        $reservation->status = 'archived';
-        $reservation->save();
-
-        return response()->json(['message' => 'Reservation marked as completed.']);
+    
+        return response()->json(['message' => 'Reservation marked as completed and instructions sent.']);
     }
 
     public function setWorkDays(Request $request)
@@ -185,23 +214,37 @@ class SpecialistController extends Controller
         return response()->json($days);
     }
 
-    public function rejectReservation(Request $request, $id)
+    public function rejectReservation(Request $request, $id, Messaging $messaging)
     {
         $specialist = $request->user();
-
         $reservation = Reservation::where('id', $id)
             ->where('specialist_id', $specialist->id)
-            ->where('status', 'current')
-            ->first();
-
-        if (!$reservation) {
-            return response()->json(['message' => 'Reservation not found or not available.'], 404);
+            ->firstOrFail();
+    
+        // Notification
+        $customer = User::find($reservation->user_id);
+        if ($customer && $customer->fcm_token) {
+            $notification = Notification::create(
+                'Reservation Canceled',
+                'Unfortunately, your booking for ' . $reservation->service->name . ' has been canceled by the specialist.'
+            );
+    
+            $message = CloudMessage::withTarget('token', $customer->fcm_token)
+                ->withNotification($notification);
+    
+            try {
+                $messaging->send($message);
+                // Log success
+                Log::info('Rejection notification sent to user ID: ' . $customer->id);
+            } catch (\Exception $e) {
+                // Log failure
+                Log::error('Failed to send rejection notification to user ID ' . $customer->id . ': ' . $e->getMessage());
+            }
         }
-
-        $reservation->status = 'rejected';
-        $reservation->save();
-
-        return response()->json(['message' => 'Reservation rejected successfully.']);
+    
+        $reservation->delete();
+    
+        return response()->json(['message' => 'Reservation rejected and deleted.']);
     }
 
 
@@ -244,4 +287,37 @@ class SpecialistController extends Controller
 
         return response()->json(['services' => $services]);
     }
+
+
+    //LanaZ
+        public function requestCancellation(Request $request, $id, Messaging $messaging)
+    {
+        $specialist = $request->user();
+        $reservation = Reservation::where('id', $id)
+            ->where('specialist_id', $specialist->id)
+            ->firstOrFail();
+    
+        // Mark reservation as pending cancellation (wait fro admin acceptance)
+        $reservation->update(['cancellation_status' => 'pending']);
+    
+        // - Notify admin
+        $admin = User::where('role', 'admin')->first(); // Assumes one admin
+        if ($admin && $admin->fcm_token) {
+            $notification = Notification::create(
+                'Cancellation Request',
+                'Specialist ' . $specialist->name . ' has requested to cancel a booking.'
+            );
+            $message = CloudMessage::withTarget('token', $admin->fcm_token)->withNotification($notification);
+    
+            try {
+                $messaging->send($message);
+                Log::info('Cancellation request notification sent to admin for reservation ID: ' . $id);
+            } catch (\Exception $e) {
+                Log::error('Failed to send cancellation request to admin: ' . $e->getMessage());
+            }
+        }
+    
+        return response()->json(['message' => 'Cancellation request sent to admin for approval.']);
+    }
+    
 }

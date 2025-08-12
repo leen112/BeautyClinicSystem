@@ -27,6 +27,7 @@ class CreateUsersTable extends Migration
             $table->string('image')->nullable();
             $table->decimal('wallet')->default(0);
             $table->integer('points')->default(0);
+            $table->string('fcm_token')->nullable();
 
         });
     }
@@ -34,7 +35,9 @@ class CreateUsersTable extends Migration
 
     public function down()
     {
-        Schema::dropIfExists('users');
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn('fcm_token');
+        });
     }
 
 }

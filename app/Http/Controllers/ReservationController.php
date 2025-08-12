@@ -9,9 +9,14 @@ use App\Models\Service;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
+use Kreait\Firebase\Messaging\CloudMessage;
+use Kreait\Firebase\Contract\Messaging;
+use Kreait\Firebase\Messaging\Notification;
+use Illuminate\Support\Facades\Log;
+
 class ReservationController extends Controller
 {
-    public function book(Request $request)
+    public function book(Request $request, Messaging $messaging)
     {
         $data = $request->validate([
             'service_id' => 'required|exists:services,id',
@@ -20,21 +25,27 @@ class ReservationController extends Controller
             'time' => 'required|string',
             'payment_method' => 'required|in:wallet,points',
         ]);
-
+    
         $user = $request->user();
-
+        
+        // TEMPORARY - Force a refresh of the user data from the database
+        $user->refresh();
+    
         if (Carbon::parse($data['date'])->lt(Carbon::today())) {
             return response()->json(['message' => 'You cannot book in the past.'], 422);
         }
-
+    
         $service = Service::with('specialists')->findOrFail($data['service_id']);
-        $specialist = $service->specialists->where('id', $data['specialist_id'])->first();
-        if (!$specialist) {
+        
+        $specialist = User::find($data['specialist_id']);
+    
+        if (!$specialist || !$service->specialists->contains($specialist)) {
             return response()->json(['message' => 'This specialist does not provide the selected service.'], 422);
         }
-
+    
         $price_wallet = $service->price;
         $price_points = $service->points_price;
+        
 
         if ($data['payment_method'] == 'wallet') {
             if ($user->wallet < $price_wallet) {
@@ -49,8 +60,8 @@ class ReservationController extends Controller
             $user->points -= $price_points;
             $total_price = $price_points;
         }
-
-
+    
+    
         DB::transaction(function () use ($user, $data, $total_price) {
             $user->save();
             Reservation::create([
@@ -64,15 +75,34 @@ class ReservationController extends Controller
                 'total_price' => $total_price,
             ]);
         });
+    
+        if ($specialist->fcm_token) {
 
+            Log::info('Attempting to send notification to specialist ID: ' . $specialist->id);
+
+            $notification = Notification::create(
+                'New Booking!',
+                'You have a new booking from ' . $user->name . ' for the ' . $service->name . ' service.'
+            );
+    
+            $message = CloudMessage::withTarget('token', $specialist->fcm_token)
+                ->withNotification($notification);
+    
+            try {
+                $messaging->send($message);
+            } catch (\Exception $e) {
+                // Log::error('Failed to send FCM notification: ' . $e->getMessage());
+            }
+        }
+    
         return response()->json(['message' => 'Reservation created successfully.']);
     }
 
-
+    // lanaZ
     public function current(Request $request)
     {
         $user = $request->user();
-        $reservations = Reservation::where('user_id', $request->input('user_id'))
+        $reservations = Reservation::where('user_id', $user->id)            
             ->with('service')
             ->where('status', 'current')
             ->get();
@@ -80,10 +110,11 @@ class ReservationController extends Controller
         return response()->json($reservations);
     }
 
+    // lanaZ
     public function archived(Request $request)
     {
         $user = $request->user();
-        $reservations = Reservation::where('user_id', $request->input('user_id'))
+        $reservations = Reservation::where('user_id', $user->id)
             ->with('service')
             ->where('status', 'archived')
             ->get();
@@ -91,6 +122,7 @@ class ReservationController extends Controller
         return response()->json($reservations);
     }
 
+    // lanaZ
     public function cancel(Request $request, $id)
     {
         $user = $request->user();
