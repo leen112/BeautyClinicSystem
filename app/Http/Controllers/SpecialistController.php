@@ -76,6 +76,7 @@ class SpecialistController extends Controller
         return response()->json(['message' => 'Services updated successfully.']);
     }
 
+    // lanaZ ( bug fixed )
     public function getMyReservations(Request $request)
     {
         $specialist = $request->user();
@@ -83,7 +84,7 @@ class SpecialistController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
         $reservations = Reservation::where('specialist_id', $specialist->id)
-            ->with(['user:id,name,image', 'service:id,name,duration'])
+            ->with(['user:id,name,image', 'service:id,name,duration_minutes'])
             ->orderBy('date')
             ->orderBy('time')
             ->get();

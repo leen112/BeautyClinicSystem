@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منظومة العمل المتكاملة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+        }
+        /* Style for the animated arrows */
+        .connector-path {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: draw-line 5s ease-in-out forwards;
+        }
+        @keyframes draw-line {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-6xl p-8 bg-white rounded-2xl shadow-lg text-center">
+        <!-- Title of the Diagram -->
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">منظومة العمل المتكاملة</h1>
+        <p class="text-lg text-gray-500 mb-12 max-w-3xl mx-auto">نظرة شاملة على هيكلية المشروع وكيفية تفاعل مكوناته الرئيسية لتقديم تجربة فريدة ومتكاملة لجميع المستخدمين.</p>
+
+        <!-- Main container for the three columns and the connecting arrows -->
+        <div class="relative w-full">
+            <div class="grid md:grid-cols-3 gap-8 md:gap-16">
+                
+                <!-- Card 1: The Customer -->
+                <div class="flex flex-col items-center p-6 bg-white rounded-xl border border-gray-200 shadow-md transform hover:scale-105 transition-transform duration-300">
+                    <div class="bg-blue-100 p-4 rounded-full mb-4">
+                        <!-- Customer Icon (Smartphone) -->
+                        <svg class="w-10 h-10 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+                        </svg>
+                    </div>
+                    <h2 class="text-xl font-bold text-gray-900 mb-2">العميل (بوابة الخدمة)</h2>
+                    <p class="text-gray-600 text-sm">يرمز الهاتف الذكي إلى سهولة الوصول والتركيز على توفير تجربة مستخدم عصرية ومريحة.</p>
+                </div>
+
+                <!-- Card 2: The Specialist -->
+                <div class="flex flex-col items-center p-6 bg-white rounded-xl border border-gray-200 shadow-md transform hover:scale-105 transition-transform duration-300">
+                    <div class="bg-green-100 p-4 rounded-full mb-4">
+                        <!-- Specialist Icon (Professional) -->
+                        <svg class="w-10 h-10 text-green-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                        </svg>
+                    </div>
+                    <h2 class="text-xl font-bold text-gray-900 mb-2">الأخصائي (مركز التحكم المهني)</h2>
+                    <p class="text-gray-600 text-sm">ترمز أيقونة الشخص المحترف إلى الخبرة، الموثوقية، والتركيز على تقديم خدمة عالية الجودة.</p>
+                </div>
+
+                <!-- Card 3: The Admin -->
+                <div class="flex flex-col items-center p-6 bg-white rounded-xl border border-gray-200 shadow-md transform hover:scale-105 transition-transform duration-300">
+                    <div class="bg-purple-100 p-4 rounded-full mb-4">
+                        <!-- Admin Icon (Dashboard) -->
+                        <svg class="w-10 h-10 text-purple-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                           <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 1 0 7.5 7.5h-7.5V6Z" />
+                           <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0 0 13.5 3v7.5Z" />
+                        </svg>
+                    </div>
+                    <h2 class="text-xl font-bold text-gray-900 mb-2">المدير (المركز الاستراتيجي)</h2>
+                    <p class="text-gray-600 text-sm">ترمز أيقونة لوحة التحكم إلى السيطرة، التحليل، واتخاذ القرارات المبنية على البيانات.</p>
+                </div>
+            </div>
+
+            <!-- SVG for connecting arrows (hidden on small screens) -->
+            <div class="absolute top-1/2 left-0 w-full h-0 hidden md:block" style="transform: translateY(-50%); z-index: -1;">
+                <svg width="100%" height="100" viewBox="0 0 1200 100" preserveAspectRatio="none">
+                    <!-- Arrow from Customer to Specialist -->
+                    <path d="M 200 50 C 350 0, 450 0, 600 50" stroke="#a5b4fc" stroke-width="2" fill="none" class="connector-path" style="animation-delay: 0.5s;"/>
+                    <!-- Arrow from Specialist to Admin -->
+                    <path d="M 600 50 C 750 100, 850 100, 1000 50" stroke="#a7f3d0" stroke-width="2" fill="none" class="connector-path" style="animation-delay: 1s;"/>
+                </svg>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

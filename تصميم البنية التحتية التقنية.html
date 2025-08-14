@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البنية التحتية التقنية للمشروع</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f8fafc;
+        }
+        .flow-line {
+            stroke-dasharray: 5, 5;
+            animation: flow 20s linear infinite;
+        }
+        @keyframes flow {
+            from {
+                stroke-dashoffset: 1000;
+            }
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+        .fade-in {
+            opacity: 0;
+            animation: fadeIn 1s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-5xl p-8 md:p-12 bg-white rounded-2xl shadow-2xl">
+        <!-- Diagram Title -->
+        <div class="text-center mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-3">البنية التحتية التقنية والهيكلية</h1>
+            <p class="text-lg text-gray-500 max-w-3xl mx-auto">رسم توضيحي يوضح تدفق البيانات والاتصالات بين مكونات النظام المختلفة.</p>
+        </div>
+
+        <!-- Main Diagram Container -->
+        <div class="relative flex flex-col items-center gap-10 md:gap-16">
+
+            <!-- Top Layer: Frontend Applications -->
+            <div class="flex flex-wrap justify-center gap-8 w-full fade-in" style="animation-delay: 0.2s;">
+                <!-- Customer App -->
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center border-2 border-blue-200">
+                        <svg class="w-10 h-10 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+                        </svg>
+                    </div>
+                    <p class="mt-3 font-semibold text-gray-700">تطبيق العميل</p>
+                </div>
+                <!-- Specialist App -->
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center border-2 border-green-200">
+                         <svg class="w-10 h-10 text-green-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                        </svg>
+                    </div>
+                    <p class="mt-3 font-semibold text-gray-700">تطبيق الأخصائي</p>
+                </div>
+                <!-- Admin Dashboard -->
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center border-2 border-purple-200">
+                        <svg class="w-10 h-10 text-purple-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25" />
+                        </svg>
+                    </div>
+                    <p class="mt-3 font-semibold text-gray-700">لوحة تحكم المدير</p>
+                </div>
+            </div>
+
+            <!-- Middle Layer: Laravel API -->
+            <div class="flex flex-col items-center text-center p-6 bg-gray-800 text-white rounded-xl shadow-lg w-full max-w-md fade-in" style="animation-delay: 0.6s;">
+                <h3 class="text-2xl font-bold">Laravel RESTful API</h3>
+                <p class="text-gray-300 mt-1">الواجهة الخلفية المسؤولة عن منطق العمل</p>
+            </div>
+
+            <!-- Bottom Layer: Backend Services -->
+            <div class="flex flex-wrap justify-center gap-8 w-full fade-in" style="animation-delay: 1s;">
+                <!-- MySQL Database -->
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center border-2 border-orange-200">
+                        <svg class="w-10 h-10 text-orange-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375" />
+                        </svg>
+                    </div>
+                    <p class="mt-3 font-semibold text-gray-700">MySQL Database</p>
+                </div>
+                <!-- Firebase Notifications -->
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-20 h-20 bg-yellow-100 rounded-full flex items-center justify-center border-2 border-yellow-200">
+                        <svg class="w-10 h-10 text-yellow-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+                        </svg>
+                    </div>
+                    <p class="mt-3 font-semibold text-gray-700">Firebase Notifications</p>
+                </div>
+                <!-- Stripe Payments -->
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center border-2 border-indigo-200">
+                        <svg class="w-10 h-10 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
+                        </svg>
+                    </div>
+                    <p class="mt-3 font-semibold text-gray-700">Stripe Payments</p>
+                </div>
+            </div>
+            
+            <!-- SVG Connectors -->
+            <div class="absolute inset-0 w-full h-full z-[-1] hidden md:block">
+                <svg width="100%" height="100%" preserveAspectRatio="none">
+                    <!-- Lines from Top Layer to Middle -->
+                    <path d="M 20% 15% V 45%" stroke="#cbd5e1" stroke-width="2" fill="none" class="flow-line" style="animation-delay: 0.5s;"/>
+                    <path d="M 50% 15% V 45%" stroke="#cbd5e1" stroke-width="2" fill="none" class="flow-line" style="animation-delay: 0.7s;"/>
+                    <path d="M 80% 15% V 45%" stroke="#cbd5e1" stroke-width="2" fill="none" class="flow-line" style="animation-delay: 0.9s;"/>
+                    
+                    <!-- Lines from Middle to Bottom Layer -->
+                    <path d="M 50% 55% V 85%" stroke="#cbd5e1" stroke-width="2" fill="none" class="flow-line" style="animation-delay: 1.2s;"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
